@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Map - Code du Travail & Vidéoprotection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 4px;
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            border-radius: 2px;
+        }
+
+        .mindmap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .central-node {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 60px;
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(30, 60, 114, 0.5);
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .central-node:hover {
+            transform: scale(1.05);
+        }
+
+        .branches {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            width: 100%;
+        }
+
+        .branch {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-left: 6px solid;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .branch:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+
+        .branch.collapsed .sub-branch,
+        .branch.collapsed .items,
+        .branch.collapsed .note,
+        .branch.collapsed .important,
+        .branch.collapsed .timeline,
+        .branch.collapsed .principle-card {
+            display: none;
+        }
+
+        .branch.collapsed .branch-title::after {
+            content: ' [+]';
+            color: #666;
+            font-weight: normal;
+        }
+
+        .branch:not(.collapsed) .branch-title::after {
+            content: ' [−]';
+            color: #666;
+            font-weight: normal;
+        }
+
+        .branch:nth-child(1) { border-left-color: #d63031; }
+        .branch:nth-child(2) { border-left-color: #0984e3; }
+        .branch:nth-child(3) { border-left-color: #00b894; }
+        .branch:nth-child(4) { border-left-color: #fdcb6e; }
+        .branch:nth-child(5) { border-left-color: #6c5ce7; }
+        .branch:nth-child(6) { border-left-color: #e17055; }
+
+        .branch-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon {
+            font-size: 1.3em;
+        }
+
+        .sub-branch {
+            margin: 20px 0;
+            padding-left: 25px;
+            border-left: 4px solid #ddd;
+            transition: all 0.3s ease;
+        }
+
+        .sub-branch:hover {
+            border-left-color: #1e3c72;
+        }
+
+        .sub-title {
+            font-weight: 700;
+            color: #34495e;
+            margin-bottom: 12px;
+            font-size: 1.15em;
+            cursor: pointer;
+        }
+
+        .sub-title:hover {
+            color: #1e3c72;
+        }
+
+        .items {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .items li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #555;
+            line-height: 1.7;
+            transition: all 0.2s ease;
+        }
+
+        .items li:hover {
+            color: #1e3c72;
+            padding-left: 35px;
+        }
+
+        .items li:before {
+            content: "▸";
+            position: absolute;
+            left: 8px;
+            color: #1e3c72;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            color: #856404;
+            line-height: 1.6;
+        }
+
+        .important {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            color: #721c24;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            color: #155724;
+            line-height: 1.6;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #1e3c72, #2a5298);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover {
+            background: #e3edf7;
+            transform: translateX(5px);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: #1e3c72;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #1e3c72;
+        }
+
+        .timeline-year {
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .timeline-text {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .principle-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .principle-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .principle-number {
+            font-size: 2em;
+            font-weight: bold;
+            float: left;
+            margin-right: 15px;
+            opacity: 0.8;
+        }
+
+        .principle-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .principle-description {
+            font-size: 0.95em;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .tms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .tms-card {
+            background: white;
+            border: 2px solid #e17055;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .tms-card:hover {
+            background: #fff5f3;
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(225, 112, 85, 0.2);
+        }
+
+        .tms-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tms-name {
+            font-weight: bold;
+            color: #e17055;
+            margin-bottom: 8px;
+        }
+
+        .tms-description {
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .article-reference {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .article-number {
+            font-weight: bold;
+            color: #1565c0;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .article-text {
+            color: #424242;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .toggle-all {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .central-node {
+                font-size: 1.4em;
+                padding: 25px 35px;
+            }
+            
+            .branches {
+                grid-template-columns: 1fr;
+            }
+
+            .tms-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .branch {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .branch:nth-child(1) { animation-delay: 0.1s; }
+        .branch:nth-child(2) { animation-delay: 0.2s; }
+        .branch:nth-child(3) { animation-delay: 0.3s; }
+        .branch:nth-child(4) { animation-delay: 0.4s; }
+        .branch:nth-child(5) { animation-delay: 0.5s; }
+        .branch:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚖️ Code du Travail & Vidéoprotection</h1>
+        
+        <div class="toggle-all">
+            <button class="toggle-btn" onclick="toggleAll()">Tout replier / Tout déplier</button>
+        </div>
+
+        <div class="mindmap">
+            <div class="central-node" onclick="toggleAll()">
+                CODE DU TRAVAIL & SANTÉ AU TRAVAIL
+            </div>
+
+            <div class="branches">
+                <!-- Branche 1: Histoire du Code du Travail -->
+                <div class="branch" onclick="toggleBranch(this, event)">
+                    <div class="branch-title">
+                        <span class="icon">📜</span>
+                        CRÉATION DU CODE DU TRAVAIL
+                    </div>
+                    
+                    <div class="sub-branch">
+                        <div class="sub-title">Chronologie historique</div>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-year">1841</div>
+                                <div class="timeline-text">Première loi sociale : interdiction du travail des enfants de moins de 8 ans dans les manufactures</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">1864</div>
+                                <div class="timeline-text">Suppression du délit de coalition : droit de grève reconnu</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">1884</div>
+                                <div class="timeline-text">Loi Waldeck-Rousseau : liberté syndicale</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">1898</div>
+                                <div class="timeline-text">Loi sur les accidents du travail : responsabilité de l'employeur</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">1910</div>
+                                <div class="timeline-text">Loi sur les retraites ouvrières et paysannes</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">1919</div>
+                                <div class="timeline-text">Journée de 8 heures et semaine de 48 heures</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">1936</div>
+                                <div class="timeline-text">Front Populaire : congés payés, semaine de 40h, conventions collectives</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">1945</div>
+                                <div class="timeline-text">Création de la Sécurité sociale</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">1973</div>
+                                <div class="timeline-text"><strong>Première codification officielle du Code du travail</strong></div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-year">2008</div>
+                                <div class="timeline-text">Recodification complète : nouvelle numérotation (parties L, R, D)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="important">
+                        ⚠️ Le Code du travail est un ensemble de lois qui régit les relations entre employeurs et salariés, garantissant les droits et la protection des travailleurs.
+                    </div>
+                </div>
+
+                <!-- Branche 2: Vidéoprotection au travail -->
+                <div class="branch" onclick="toggleBranch(this, event)">
+                    <div class="branch-title">
+                        <span class="icon">🎥</span>
+                        VIDÉOPROTECTION AU TRAVAIL
+                    </div>
+                    
+                    <div class="sub-branch">
+                        <div class="sub-title">Cadre juridique</div>
+                        <ul class="items">
+                            <li><strong>Code du travail (L1121-1) :</strong> Nul ne peut apporter aux droits des personnes et aux libertés individuelles et collectives de restrictions qui ne seraient pas justifiées par la nature de la tâche à accomplir ni proportionnées au but recherché</li>
+                            <li><strong>Code du travail (L1222-4) :</strong> Aucune information concernant personnellement un salarié ne peut être collectée par un dispositif qui n'a pas été porté préalablement à sa connaissance</li>
+                            <li><strong>RGPD :</strong> Protection des données personnelles</li>
+                            <li><strong>Code de la sécurité intérieure :</strong> Encadrement général de la vidéoprotection</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Obligations de l'employeur</div>
+                        <ul class="items">
+                            <li>Information préalable des salariés (obligatoire et claire)</li>
+                            <li>Consultation du CSE (Comité Social et Économique)</li>
+                            <li>Finalité légitime : sécurité des personnes et des biens</li>
+                            <li>Proportionnalité du dispositif</li>
+                            <li>Durée de conservation limitée (en général 30 jours maximum)</li>
+                            <li>Déclaration CNIL si nécessaire</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Lieux interdits</div>
+                        <ul class="items">
+                            <li>❌ Vestiaires et toilettes</li>
+                            <li>❌ Locaux syndicaux</li>
+                            <li>❌ Salles de pause et de restauration</li>
+                            <li>❌ Locaux médicaux</li>
+                            <li>⚠️ Zones de travail : uniquement si justifié (sécurité, vol)</li>
+                        </ul>
+                    </div>
+
+                    <div class="important">
+                        ⚠️ La surveillance permanente et systématique des salariés est interdite. La vidéoprotection ne peut servir à évaluer les performances ou contrôler le temps de travail.
+                    </div>
+
+                    <div class="note">
+                        💡 Sanctions possibles : amende, annulation des enregistrements, dommages-intérêts aux salariés, sanctions pénales pour atteinte à la vie privée.
+                    </div>
+                </div>
+
+                <!-- Branche 3: Article L4121 -->
+                <div class="branch" onclick="toggleBranch(this, event)">
+                    <div class="branch-title">
+                        <span class="icon">🛡️</span>
+                        ARTICLE L4121 - OBLIGATIONS DE L'EMPLOYEUR
+                    </div>
+                    
+                    <div class="article-reference">
+                        <div class="article-number">Article L4121-1</div>
+                        <div class="article-text">
+                            L'employeur prend les mesures nécessaires pour assurer la sécurité et protéger la santé physique et mentale des travailleurs.
+                            <br><br>
+                            Ces mesures comprennent :
+                            <br>1° Des actions de prévention des risques professionnels ;
+                            <br>2° Des actions d'information et de formation ;
+                            <br>3° La mise en place d'une organisation et de moyens adaptés.
+                            <br><br>
+                            L'employeur veille à l'adaptation de ces mesures pour tenir compte du changement des circonstances et tendre à l'amélioration des situations existantes.
+                        </div>
+                    </div>
+
+                    <div class="article-reference">
+                        <div class="article-number">Article L4121-2</div>
+                        <div class="article-text">
+                            L'employeur met en œuvre les mesures prévues à l'article L. 4121-1 sur le fondement des principes généraux de prévention suivants...
+                        </div>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Responsabilité de l'employeur</div>
+                        <ul class="items">
+                            <li><strong>Obligation de sécurité de résultat :</strong> L'employeur doit garantir la santé et la sécurité des salariés</li>
+                            <li><strong>Obligation de moyens renforcée :</strong> Mettre en œuvre tous les moyens nécessaires</li>
+                            <li>Responsabilité civile : réparation des dommages</li>
+                            <li>Responsabilité pénale : sanctions en cas de faute inexcusable</li>
+                            <li>Obligation d'évaluation permanente des risques</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Document Unique d'Évaluation des Risques (DUER)</div>
+                        <ul class="items">
+                            <li>Obligatoire pour toutes les entreprises (dès 1 salarié)</li>
+                            <li>Inventaire des risques professionnels</li>
+                            <li>Mise à jour annuelle minimum</li>
+                            <li>Consultation du CSE et des salariés</li>
+                            <li>Accessible à l'inspection du travail</li>
+                        </ul>
+                    </div>
+
+                    <div class="important">
+                        ⚠️ Le non-respect de l'obligation de sécurité peut entraîner : faute inexcusable, sanctions pénales (jusqu'à 10 000 € d'amende et 1 an d'emprisonnement), majoration des indemnités en cas d'accident.
+                    </div>
+                </div>
+
+                <!-- Branche 4: Les 9 Principes de Prévention -->
+                <div class="branch" onclick="toggleBranch(this, event)">
+                    <div class="branch-title">
+                        <span class="icon">🎯</span>
+                        LES 9 PRINCIPES GÉNÉRAUX DE PRÉVENTION
+                    </div>
+                    
+                    <div class="note">
+                        💡 Ces principes, issus de l'article L4121-2, doivent être appliqués dans l'ordre de priorité suivant :
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">1</div>
+                        <div class="principle-title">Éviter les risques</div>
+                        <div class="principle-description">Supprimer le danger ou l'exposition au danger. C'est la mesure de prévention la plus efficace.</div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">2</div>
+                        <div class="principle-title">Évaluer les risques qui ne peuvent pas être évités</div>
+                        <div class="principle-description">Apprécier leur nature et leur importance afin de déterminer les actions à mener (Document Unique).</div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">3</div>
+                        <div class="principle-title">Combattre les risques à la source</div>
+                        <div class="principle-description">Intégrer la prévention le plus en amont possible, dès la conception des lieux, équipements, méthodes.</div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">4</div>
+                        <div class="principle-title">Adapter le travail à l'Homme</div>
+                        <div class="principle-description">Conception des postes, choix des équipements et méthodes de travail en fonction des capacités humaines, pour réduire la monotonie et la pénibilité.</div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">5</div>
+                        <div class="principle-title">Tenir compte de l'évolution de la technique</div>
+                        <div class="principle-description">Actualiser régulièrement les moyens de prévention en fonction du progrès technique et scientifique.</div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">6</div>
+                        <div class="principle-title">Remplacer ce qui est dangereux par ce qui l'est moins</div>
+                        <div class="principle-description">Substituer les produits, procédés ou équipements dangereux par des alternatives moins nocives.</div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">7</div>
+                        <div class="principle-title">Planifier la prévention</div>
+                        <div class="principle-description">Intégrer la prévention dans un ensemble cohérent : technique, organisation, conditions de travail, relations sociales, environnement.</div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">8</div>
+                        <div class="principle-title">Privilégier les mesures de protection collective</div>
+                        <div class="principle-description">Priorité aux protections collectives (garde-corps, ventilation) sur les protections individuelles (EPI).</div>
+                    </div>
+
+                    <div class="principle-card">
+                        <div class="principle-number">9</div>
+                        <div class="principle-title">Donner les instructions appropriées aux travailleurs</div>
+                        <div class="principle-description">Former, informer et donner des consignes claires aux salariés pour qu'ils travaillent en sécurité.</div>
+                    </div>
+
+                    <div class="success">
+                        ✅ Ces principes constituent la base de toute démarche de prévention et doivent guider l'employeur dans toutes ses décisions.
+                    </div>
+                </div>
+
+                <!-- Branche 5: TMS -->
+                <div class="branch" onclick="toggleBranch(this, event)">
+                    <div class="branch-title">
+                        <span class="icon">🦴</span>
+                        TROUBLES MUSCULO-SQUELETTIQUES (TMS)
+                    </div>
+                    
+                    <div class="sub-branch">
+                        <div class="sub-title">Définition</div>
+                        <div class="article-text" style="padding: 15px; background: #f0f4f8; border-radius: 8px; margin: 10px 0;">
+                            Les TMS sont des affections touchant les structures péri-articulaires (muscles, tendons, nerfs, vaisseaux, cartilages) et articulaires. Ils se manifestent par des douleurs et une gêne fonctionnelle plus ou moins importantes.
+                        </div>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Principales pathologies TMS</div>
+                        <div class="tms-grid">
+                            <div class="tms-card">
+                                <div class="tms-icon">💪</div>
+                                <div class="tms-name">Syndrome du canal carpien</div>
+                                <div class="tms-description">Compression du nerf médian au niveau du poignet. Fourmillements, douleurs nocturnes.</div>
+                            </div>
+                            <div class="tms-card">
+                                <div class="tms-icon">🦾</div>
+                                <div class="tms-name">Tendinite de l'épaule</div>
+                                <div class="tms-description">Inflammation des tendons de la coiffe des rotateurs. Douleur au mouvement du bras.</div>
+                            </div>
+                            <div class="tms-card">
+                                <div class="tms-icon">💪</div>
+                                <div class="tms-name">Épicondylite</div>
+                                <div class="tms-description">"Tennis elbow" : douleur au niveau du coude suite à des gestes répétitifs.</div>
+                            </div>
+                            <div class="tms-card">
+                                <div class="tms-icon">🖐️</div>
+                                <div class="tms-name">Syndrome de Raynaud</div>
+                                <div class="tms-description">Troubles circulatoires des doigts liés aux vibrations (outils vibrants).</div>
+                            </div>
+                            <div class="tms-card">
+                                <div class="tms-icon">🦴</div>
+                                <div class="tms-name">Lombalgie</div>
+                                <div class="tms-description">Douleur du bas du dos. Peut devenir chronique (+ de 3 mois).</div>
+                            </div>
+                            <div class="tms-card">
+                                <div class="tms-icon">🦵</div>
+                                <div class="tms-name">Hygroma du genou</div>
+                                <div class="tms-description">Inflammation de la bourse séreuse due à des positions agenouillées prolongées.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Facteurs de risque</div>
+                        <ul class="items">
+                            <li><strong>Facteurs biomécaniques :</strong> gestes répétitifs, efforts excessifs, postures contraignantes, vibrations</li>
+                            <li><strong>Facteurs organisationnels :</strong> cadences imposées, temps de récupération insuffisant, travail monotone</li>
+                            <li><strong>Facteurs psychosociaux :</strong> stress, manque d'autonomie, faible soutien social</li>
+                            <li><strong>Facteurs environnementaux :</strong> froid, bruit, éclairage insuffisant</li>
+                            <li><strong>Facteurs individuels :</strong> âge, antécédents médicaux, condition physique</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Prévention des TMS</div>
+                        <ul class="items">
+                            <li>Aménagement ergonomique des postes de travail</li>
+                            <li>Rotation des tâches et alternance des activités</li>
+                            <li>Pauses régulières et exercices d'étirement</li>
+                            <li>Formation aux gestes et postures</li>
+                            <li>Mécanisation des tâches pénibles</li>
+                            <li>Amélioration de l'organisation du travail</li>
+                            <li>Écoute et participation des salariés</li>
+                        </ul>
+                    </div>
+
+                    <div class="important">
+                        ⚠️ Les TMS représentent <strong>87% des maladies professionnelles</strong> reconnues en France. Leur coût pour les entreprises et la société est considérable (absentéisme, baisse de productivité, cotisations AT/MP).
+                    </div>
+
+                    <div class="note">
+                        💡 Chiffres clés : 2,2 millions de salariés exposés aux TMS, 45 000 nouveaux cas reconnus par an, coût moyen d'un TMS : 21 000 €.
+                    </div>
+                </div>
+
+                <!-- Branche 6: Maladies Professionnelles -->
+                <div class="branch" onclick="toggleBranch(this, event)">
+                    <div class="branch-title">
+                        <span class="icon">🏥</span>
+                        MALADIES PROFESSIONNELLES
+                    </div>
+                    
+                    <div class="sub-branch">
+                        <div class="sub-title">Définition légale</div>
+                        <div class="article-reference">
+                            <div class="article-number">Article L461-1 du Code de la Sécurité Sociale</div>
+                            <div class="article-text">
+                                Est présumée d'origine professionnelle toute maladie désignée dans un tableau de maladies professionnelles et contractée dans les conditions mentionnées à ce tableau.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Critères de reconnaissance</div>
+                        <ul class="items">
+                            <li><strong>Système de présomption (tableaux) :</strong> Maladie + exposition au risque + délai de prise en charge respecté = reconnaissance automatique</li>
+                            <li><strong>Système complémentaire (hors tableau) :</strong> Nécessite une expertise médicale prouvant un lien direct et essentiel avec le travail (taux d'IPP ≥ 25%)</li>
+                            <li>Plus de 100 tableaux de maladies professionnelles (régime général et agricole)</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Principales maladies professionnelles</div>
+                        <ul class="items">
+                            <li><strong>Tableau 57 :</strong> Affections périarticulaires (TMS) - épaule, coude, poignet, genou</li>
+                            <li><strong>Tableau 30 :</strong> Affections provoquées par l'amiante (mésothéliome, cancer broncho-pulmonaire)</li>
+                            <li><strong>Tableau 42 :</strong> Atteinte auditive provoquée par le bruit</li>
+                            <li><strong>Tableau 98 :</strong> Affections chroniques du rachis lombaire (lombalgies)</li>
+                            <li><strong>Tableau 66 :</strong> Rhinite et asthme professionnels</li>
+                            <li><strong>Tableau 84 :</strong> Affections engendrées par les solvants organiques</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Conséquences pour l'employeur</div>
+                        <ul class="items">
+                            <li><strong>Taux de cotisation AT/MP :</strong> Augmentation du taux selon la sinistralité de l'entreprise</li>
+                            <li><strong>Obligation de prévention :</strong> Mise en œuvre de mesures correctives</li>
+                            <li><strong>Responsabilité :</strong> Possible reconnaissance de faute inexcusable si manquement grave</li>
+                            <li><strong>Image de l'entreprise :</strong> Impact sur l'attractivité et la marque employeur</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Procédure de déclaration</div>
+                        <ul class="items">
+                            <li><strong>Par le salarié :</strong> Déclaration auprès de la CPAM avec certificat médical initial (CMI)</li>
+                            <li><strong>Délai :</strong> 15 jours après la cessation du travail (ou constatation de la maladie)</li>
+                            <li><strong>Information de l'employeur :</strong> Obligatoire, ce dernier peut émettre des réserves</li>
+                            <li><strong>Instruction :</strong> Enquête de la CPAM, avis du médecin-conseil</li>
+                            <li><strong>Décision :</strong> Reconnaissance ou refus dans un délai de 3 mois (6 mois si enquête complémentaire)</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-branch">
+                        <div class="sub-title">Droits du salarié</div>
+                        <ul class="items">
+                            <li>Prise en charge à 100% des soins</li>
+                            <li>Indemnités journalières (60% puis 80% du salaire)</li>
+                            <li>Indemnisation de l'incapacité permanente (rente ou capital)</li>
+                            <li>Protection contre le licenciement pendant l'arrêt</li>
+                            <li>Droit à réparation complémentaire en cas de faute inexcusable</li>
+                        </ul>
+                    </div>
+
+                    <div class="important">
+                        ⚠️ Faute inexcusable : L'employeur avait ou aurait dû avoir conscience du danger et n'a pas pris les mesures nécessaires. Conséquences : majoration de la rente, réparation intégrale des préjudices.
+                    </div>
+
+                    <div class="success">
+                        ✅ Prévention = meilleur investissement : 1 € investi en prévention = 2,20 € économisés (accidents, maladies, absentéisme évités).
+                    </div>
+
+                    <div class="note">
+                        💡 En 2022 : 50 000 maladies professionnelles reconnues, dont 87% de TMS. Coût moyen par maladie professionnelle : 40 000 €.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleBranch(element, event) {
+            // Empêcher la propagation si on clique sur un sous-élément
+            if (event && event.target !== element && !event.target.classList.contains('branch-title') && !event.target.classList.contains('icon')) {
+                return;
+            }
+            element.classList.toggle('collapsed');
+        }
+
+        function toggleAll() {
+            const branches = document.querySelectorAll('.branch');
+            const hasCollapsed = Array.from(branches).some(b => b.classList.contains('collapsed'));
+            
+            branches.forEach(branch => {
+                if (hasCollapsed) {
+                    branch.classList.remove('collapsed');
+                } else {
+                    branch.classList.add('collapsed');
+                }
+            });
+        }
+
+        // Initialiser toutes les branches dépliées
+        document.addEventListener('DOMContentLoaded', function() {
+            // Toutes les branches commencent dépliées
+        });
+    </script>
+</body>
+</html>
